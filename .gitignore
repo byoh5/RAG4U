@@ -1,0 +1,13 @@
+.agent-skills
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+data/app.sqlite
+data/indexes/
+data/uploads/
+site/
+*.pyc
+*.pyo
+*.pyd

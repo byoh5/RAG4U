@@ -1,0 +1,21 @@
+{"id":"manual-001","question":"ACME Cooler X100의 E37 오류는 무엇을 의미하나요?","expected_sources":["acme-cooler-manual.md"],"expected_answer_points":["condenser airflow","filter"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"manual-002","question":"ACME Cooler X100 뒤쪽에는 어느 정도 공간을 둬야 하나요?","expected_sources":["acme-cooler-manual.md"],"expected_answer_points":["30 cm"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"manual-003","question":"ACME Pump P200의 P12 오류 원인은 무엇인가요?","expected_sources":["acme-pump-manual.md"],"expected_answer_points":["low inlet pressure"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"manual-004","question":"P200을 처음 쓰기 전에 어떤 준비가 필요한가요?","expected_sources":["acme-pump-manual.md"],"expected_answer_points":["fill the pump chamber"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"manual-005","question":"X100의 흡입 필터는 먼지가 많은 환경에서 얼마나 자주 청소하나요?","expected_sources":["acme-cooler-manual.md"],"expected_answer_points":["two weeks"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"manual-006","question":"P200에서 호스가 갈라지면 어떻게 해야 하나요?","expected_sources":["acme-pump-manual.md"],"expected_answer_points":["Replace cracked hoses"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"manual-007","question":"X100 서비스 패널을 제거하기 전에 해야 할 일은 무엇인가요?","expected_sources":["acme-cooler-manual.md"],"expected_answer_points":["Disconnect power"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"manual-008","question":"P200을 마른 상태로 오래 돌리면 어떤 문제가 있나요?","expected_sources":["acme-pump-manual.md"],"expected_answer_points":["damage the impeller"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"manual-009","question":"X100의 콘덴서 팬이 막히면 누구에게 연락해야 하나요?","expected_sources":["acme-cooler-manual.md"],"expected_answer_points":["maintenance"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"manual-010","question":"P200의 inlet screen은 얼마나 자주 점검하나요?","expected_sources":["acme-pump-manual.md"],"expected_answer_points":["weekly"],"must_not_include":[],"domain_profile":"manual"}
+{"id":"policy-001","question":"국내 출장이 3일 미만이면 누구의 승인이 필요한가요?","expected_sources":["internal-travel-policy.md"],"expected_answer_points":["manager approval"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"policy-002","question":"출장 영수증은 언제까지 제출해야 하나요?","expected_sources":["internal-travel-policy.md"],"expected_answer_points":["seven calendar days"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"policy-003","question":"국제 출장은 항공권 예약 전에 어떤 승인이 필요한가요?","expected_sources":["internal-travel-policy.md"],"expected_answer_points":["director approval"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"policy-004","question":"회사 비밀번호는 최소 몇 글자여야 하나요?","expected_sources":["internal-security-policy.md"],"expected_answer_points":["fourteen characters"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"policy-005","question":"회사 기기를 잃어버리면 언제까지 보고해야 하나요?","expected_sources":["internal-security-policy.md"],"expected_answer_points":["within one hour"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"policy-006","question":"권한 검토는 얼마나 자주 해야 하나요?","expected_sources":["internal-security-policy.md"],"expected_answer_points":["every quarter"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"policy-007","question":"외부 서비스에 기밀 문서를 공유하려면 무엇이 필요한가요?","expected_sources":["internal-security-policy.md"],"expected_answer_points":["document owner"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"policy-008","question":"호텔 한도를 넘는 예외는 누가 승인해야 하나요?","expected_sources":["internal-travel-policy.md"],"expected_answer_points":["Finance"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"policy-009","question":"출장에 개인 여행을 붙이면 비용은 어떻게 처리해야 하나요?","expected_sources":["internal-travel-policy.md"],"expected_answer_points":["separated"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"policy-010","question":"비밀번호를 여러 회사 시스템에서 재사용해도 되나요?","expected_sources":["internal-security-policy.md"],"expected_answer_points":["must not be reused"],"must_not_include":[],"domain_profile":"internal-policy"}
+{"id":"abstain-001","question":"ACME Cooler X100의 무게는 몇 kg인가요?","expected_sources":[],"expected_answer_points":[],"must_not_include":["kg"],"domain_profile":"manual"}

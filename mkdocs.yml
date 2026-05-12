@@ -1,0 +1,54 @@
+site_name: RAG4U
+site_description: 필요한 근거만 찾아 답하는 로컬 RAG 시스템
+site_url: ""
+repo_name: RAG4U
+repo_url: ""
+copyright: Copyright &copy; 2026 RAG4U
+
+theme:
+  name: material
+  language: ko
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: teal
+
+plugins:
+  - search:
+      lang:
+        - ko
+        - en
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - 빠른 시작: getting-started.md
+  - 활용 가이드: usage-guide.md
+  - 회사 내규 Use Case: company-policy-use-case.md
+  - API: api.md
+  - Providers: providers.md
+  - Evaluation: evaluation.md
+  - Architecture: architecture.md
+  - 배포: deployment.md
+  - FAQ: faq.md
+  - MVP Plan: local-rag-mvp-plan.ko.md

@@ -1,0 +1,41 @@
+[project]
+name = "local-rag-mvp"
+version = "0.1.0"
+description = "Local RAG MVP with FastAPI, Streamlit, SQLite, Chroma, and grounded citations."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "chromadb>=0.5.23",
+  "fastapi>=0.115.6",
+  "openai>=1.59.0",
+  "pydantic>=2.10.4",
+  "pydantic-settings>=2.7.1",
+  "python-docx>=1.1.2",
+  "python-dotenv>=1.0.1",
+  "pypdf>=5.1.0",
+  "requests>=2.32.3",
+  "sentence-transformers>=3.3.1",
+  "streamlit>=1.41.1",
+  "uvicorn[standard]>=0.34.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.28.1",
+  "mkdocs>=1.6.1",
+  "mkdocs-material>=9.6.0",
+  "pytest>=8.3.4",
+  "pytest-cov>=6.0.0",
+  "ruff>=0.8.6",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
