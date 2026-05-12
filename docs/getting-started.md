@@ -93,7 +93,43 @@ Question: E37 오류는 무엇을 의미하나요?
 
 `codex` 또는 `openai` provider를 쓰는 경우 검색된 문서 청크가 외부 provider로 전송되므로 동의 체크박스를 켜야 합니다.
 
-## 7. 평가 실행
+## 7. Agentic DB Tools 데모
+
+알람 이력, 센서 트렌드, 정비 이력을 LLM이 tool로 선택 호출하는 데모를 실행하려면 PostgreSQL을 띄우고 샘플 데이터를 넣습니다.
+
+```bash
+docker compose up -d rag4u-postgres
+python scripts/seed_demo_tool_db.py
+```
+
+Docker CLI에 Compose 플러그인이 없다면 같은 DB를 직접 띄웁니다.
+
+```bash
+docker run -d --name rag4u-postgres \
+  -e POSTGRES_USER=rag4u \
+  -e POSTGRES_PASSWORD=rag4u \
+  -e POSTGRES_DB=rag4u_tools \
+  -p 5433:5432 \
+  postgres:16-alpine
+python scripts/seed_demo_tool_db.py
+```
+
+상태 확인:
+
+```bash
+curl http://127.0.0.1:8010/tools/db/status
+```
+
+UI의 `Question` 탭에서 다음처럼 질문합니다.
+
+```text
+Provider: codex 또는 openai
+Use DB tools: checked
+Allow sending retrieved document chunks and DB tool results: checked
+Question: P-101 최근 알람과 정비 이력을 같이 요약해줘.
+```
+
+## 8. 평가 실행
 
 ```bash
 python scripts/run_eval.py

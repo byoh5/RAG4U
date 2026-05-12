@@ -23,10 +23,11 @@ Project-specific stack, commands, and boundaries belong below this section.
 
 ## Project Context
 
-- 이 폴더는 RAG 시스템 작업공간입니다. MVP 기준 스택은 Python 3.12.9, FastAPI, Streamlit, SQLite, Chroma, sentence-transformers, OpenAI provider adapter입니다.
+- 이 폴더는 RAG 시스템 작업공간입니다. MVP 기준 스택은 Python 3.12.9, FastAPI, Streamlit, SQLite, Chroma, sentence-transformers, OpenAI provider adapter, PostgreSQL demo tool DB입니다.
 - 기본 실행 전 `pyenv install 3.12.9`, `python -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements-dev.txt`를 사용합니다.
 - 개발 서버: `uvicorn app.api.main:app --reload`
 - UI: `streamlit run app/ui/streamlit_app.py`
+- Tool DB demo: `docker compose up -d rag4u-postgres`, `python scripts/seed_demo_tool_db.py`
 - 테스트: `pytest`
 - 린트: `ruff check .`
 - 비밀키, API 키, 원본 데이터, 인덱스 파일처럼 민감하거나 큰 산출물은 저장소에 커밋하지 않습니다.

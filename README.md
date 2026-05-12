@@ -11,6 +11,8 @@
 - Chroma vector store
 - `sentence-transformers` local embeddings
 - OpenAI LLM provider adapter
+- Optional DB tools via OpenAI Responses API function calling or Codex tool-selection prompts
+- PostgreSQL demo tool database
 
 ## Setup
 
@@ -24,6 +26,54 @@ cp .env.example .env
 ```
 
 Fill `OPENAI_API_KEY` and `OPENAI_MODEL` in `.env` before using the OpenAI answer generator.
+
+## Agentic DB Tools Demo
+
+RAG4U can let the `openai` or `codex` provider choose read-only tools for alarm history, sensor trends, and maintenance history.
+
+Start the local PostgreSQL demo database:
+
+```bash
+docker compose up -d rag4u-postgres
+python scripts/seed_demo_tool_db.py
+```
+
+If your local Docker CLI does not include Compose, run the same demo database directly:
+
+```bash
+docker run -d --name rag4u-postgres \
+  -e POSTGRES_USER=rag4u \
+  -e POSTGRES_PASSWORD=rag4u \
+  -e POSTGRES_DB=rag4u_tools \
+  -p 5433:5432 \
+  postgres:16-alpine
+python scripts/seed_demo_tool_db.py
+```
+
+Check the tool DB:
+
+```bash
+curl http://127.0.0.1:8010/tools/db/status
+```
+
+Ask with tools enabled:
+
+```bash
+curl -X POST http://127.0.0.1:8010/query \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "question": "P-101 최근 알람과 정비 이력을 같이 요약해줘",
+    "provider": "codex",
+    "domain_profile": "general",
+    "top_k": 5,
+    "allow_external_context": true,
+    "enable_tools": true
+  }'
+```
+
+The model can request only the app-owned tools. It cannot run arbitrary SQL.
+
+In production, replace `APP_TOOL_DB_URL` with a real read-only PostgreSQL account and adapt the fixed queries in `app/tools/postgres.py` to your schema. Keep the boundary as business tools, not model-generated SQL.
 
 ## Run
 
@@ -58,6 +108,8 @@ The sample documents live in `data/samples/manual` and `data/samples/policy`.
 - `POST /query`: retrieve evidence and generate a grounded answer
 - `GET /query/{id}`: fetch a previous answer
 - `GET /providers`: list configured provider options
+- `GET /tools`: list available DB tool schemas
+- `GET /tools/db/status`: check the demo PostgreSQL tool database
 - `GET /profiles`: list domain profiles
 - `POST /profiles`: create or update a profile
 - `POST /eval/run`: run evaluation cases

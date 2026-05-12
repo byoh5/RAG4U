@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from app.core.models import Citation, DomainProfile, TextChunk
+from app.core.models import Citation, DomainProfile, TextChunk, ToolCallTrace
 
 
 def utc_now() -> str:
@@ -83,6 +83,7 @@ class Database:
                     answer_text TEXT NOT NULL,
                     citations_json TEXT NOT NULL,
                     confidence_label TEXT NOT NULL,
+                    tool_calls_json TEXT NOT NULL DEFAULT '[]',
                     created_at TEXT NOT NULL,
                     FOREIGN KEY(query_id) REFERENCES queries(id)
                 );
@@ -95,6 +96,18 @@ class Database:
                 );
                 """
             )
+            self._ensure_column(conn, "answers", "tool_calls_json", "TEXT NOT NULL DEFAULT '[]'")
+
+    @staticmethod
+    def _ensure_column(
+        conn: sqlite3.Connection, table_name: str, column_name: str, definition: str
+    ) -> None:
+        columns = {
+            str(row["name"])
+            for row in conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+        }
+        if column_name not in columns:
+            conn.execute(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {definition}")
 
     def upsert_document(
         self,
@@ -302,6 +315,7 @@ class Database:
         answer_text: str,
         citations: list[Citation],
         confidence_label: str,
+        tool_calls: list[ToolCallTrace] | None = None,
     ) -> str:
         query_id = str(uuid.uuid4())
         with self.connect() as conn:
@@ -317,9 +331,10 @@ class Database:
             conn.execute(
                 """
                 INSERT INTO answers (
-                    id, query_id, answer_text, citations_json, confidence_label, created_at
+                    id, query_id, answer_text, citations_json, confidence_label,
+                    tool_calls_json, created_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     str(uuid.uuid4()),
@@ -327,6 +342,10 @@ class Database:
                     answer_text,
                     json.dumps([asdict(citation) for citation in citations], ensure_ascii=False),
                     confidence_label,
+                    json.dumps(
+                        [asdict(tool_call) for tool_call in tool_calls or []],
+                        ensure_ascii=False,
+                    ),
                     utc_now(),
                 ),
             )
@@ -336,7 +355,7 @@ class Database:
         with self.connect() as conn:
             row = conn.execute(
                 """
-                SELECT q.*, a.answer_text, a.citations_json, a.confidence_label
+                SELECT q.*, a.answer_text, a.citations_json, a.confidence_label, a.tool_calls_json
                 FROM queries q
                 JOIN answers a ON a.query_id = q.id
                 WHERE q.id = ?
@@ -347,4 +366,5 @@ class Database:
             return None
         result = dict(row)
         result["citations"] = json.loads(result.pop("citations_json") or "[]")
+        result["tool_calls"] = json.loads(result.pop("tool_calls_json", "[]") or "[]")
         return result

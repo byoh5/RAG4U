@@ -60,7 +60,8 @@ curl -X POST http://127.0.0.1:8010/query \
     "domain_profile": "manual",
     "provider": "mock",
     "top_k": 5,
-    "allow_external_context": false
+    "allow_external_context": false,
+    "enable_tools": false
   }'
 ```
 
@@ -70,13 +71,33 @@ curl -X POST http://127.0.0.1:8010/query \
 - `citations`
 - `confidence_label`
 - `retrieved_chunks`
+- `tool_calls`
 - `provider`
 - `model`
 - `latency_ms`
 
+## Agentic DB Tools
+
+`provider="openai"` 또는 `provider="codex"`에서 `enable_tools=true`를 보내면 DB tool을 선택 호출할 수 있습니다. OpenAI는 Responses API function calling을 사용하고, Codex는 tool 선택 JSON을 받은 뒤 앱이 DB tool을 실행하는 흐름을 사용합니다.
+
+```bash
+curl -X POST http://127.0.0.1:8010/query \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "question": "P-101 최근 알람과 정비 이력을 같이 요약해줘",
+    "domain_profile": "general",
+    "provider": "codex",
+    "top_k": 5,
+    "allow_external_context": true,
+    "enable_tools": true
+  }'
+```
+
+응답의 `tool_calls`에는 tool명, 인자, 상태, row 수, 미리보기, latency가 포함됩니다.
+
 ## allow_external_context
 
-`openai`와 `codex` provider는 검색된 문서 청크를 외부 provider로 보냅니다. 이 경우 반드시 다음 값을 넣어야 합니다.
+`openai`와 `codex` provider는 검색된 문서 청크를 외부 provider로 보냅니다. `enable_tools=true`인 경우 DB tool 결과도 선택한 외부 provider로 전달됩니다. 이 경우 반드시 다음 값을 넣어야 합니다.
 
 ```json
 {
@@ -93,6 +114,22 @@ curl http://127.0.0.1:8010/providers
 ```
 
 현재 사용 가능한 LLM provider와 임베딩 provider 설정을 반환합니다.
+
+## Tool 목록
+
+```bash
+curl http://127.0.0.1:8010/tools
+```
+
+사용 가능한 DB tool schema를 반환합니다.
+
+## Tool DB 상태
+
+```bash
+curl http://127.0.0.1:8010/tools/db/status
+```
+
+PostgreSQL 연결 여부와 데모 테이블 row count를 반환합니다.
 
 ## Profile 목록
 

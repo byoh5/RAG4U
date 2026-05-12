@@ -23,6 +23,7 @@ class QueryRequest(BaseModel):
     provider: str = "openai"
     top_k: int = Field(default=5, ge=1, le=20)
     allow_external_context: bool = False
+    enable_tools: bool = False
 
 
 class ProfileRequest(BaseModel):

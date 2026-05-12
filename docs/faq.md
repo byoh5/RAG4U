@@ -20,6 +20,18 @@
 
 질문과 관련 있는 청크를 몇 개 가져올지 정하는 값입니다. 매뉴얼 질문은 3, 정책 질문은 5부터 시작하는 것을 권장합니다.
 
+## RAG와 DB tool 중 무엇을 쓰는지는 누가 정하나요?
+
+RAG 검색은 항상 먼저 실행됩니다. `Use DB tools`를 켠 경우 provider가 질문을 보고 알람, 센서, 정비 같은 운영 데이터가 필요한지 판단해 DB tool을 선택합니다. 정책, 매뉴얼, 절차는 RAG 중심이고 최신 상태나 이력은 DB tool 중심입니다.
+
+## Codex에서도 DB tools를 쓸 수 있나요?
+
+네. Codex provider는 tool 선택 JSON을 만들고, RAG4U가 그 결과에 따라 read-only DB tool을 실행합니다. OpenAI provider처럼 native function calling은 아니지만 UI와 API에서는 같은 `enable_tools=true` 흐름으로 사용할 수 있습니다.
+
+## 데모 DB가 아니라 실제 DB에도 붙일 수 있나요?
+
+가능합니다. `APP_TOOL_DB_URL`을 실제 PostgreSQL read-only 계정으로 바꾸고, `app/tools/postgres.py`의 고정 쿼리를 실제 테이블 구조에 맞추면 됩니다. LLM에게 raw SQL 권한을 주는 방식은 권장하지 않습니다.
+
 ## 근거 없음 답변은 왜 필요한가요?
 
 문서에 없는 내용을 그럴듯하게 답하면 업무에서 위험합니다. 회사 내규, 보안 정책, 매뉴얼 검색에서는 "문서에서 근거를 찾지 못함"이라고 멈추는 동작이 중요합니다.

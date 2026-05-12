@@ -41,8 +41,8 @@ APP_VECTOR_BACKEND=memory APP_EMBEDDING_PROVIDER=hash uvicorn app.api.main:app -
 | Provider | 용도 | 외부 전송 |
 | --- | --- | --- |
 | `mock` | 검색과 citation 확인 | 없음 |
-| `openai` | OpenAI API 기반 답변 생성 | 있음 |
-| `codex` | ChatGPT/Codex 로그인 기반 실험 | 있음 |
+| `openai` | OpenAI API 기반 답변 생성, DB tool calling | 있음 |
+| `codex` | ChatGPT/Codex 로그인 기반 답변 생성, DB tool calling 실험 | 있음 |
 
 ## mock
 
@@ -59,11 +59,13 @@ APP_VECTOR_BACKEND=memory APP_EMBEDDING_PROVIDER=hash uvicorn app.api.main:app -
 
 ## openai
 
-OpenAI API key 기반 provider입니다.
+OpenAI API key 기반 provider입니다. `enable_tools=true`일 때는 Responses API function calling으로 알람 이력, 센서 트렌드, 정비 이력 tool을 선택 호출할 수 있습니다.
 
 ```env
 OPENAI_API_KEY=<your-openai-api-key>
 OPENAI_MODEL=gpt-4o-mini
+APP_ENABLE_AGENT_TOOLS=true
+APP_TOOL_DB_URL=postgresql://rag4u:rag4u@localhost:5433/rag4u_tools
 ```
 
 요청에는 외부 전송 동의가 필요합니다.
@@ -71,13 +73,27 @@ OPENAI_MODEL=gpt-4o-mini
 ```json
 {
   "provider": "openai",
-  "allow_external_context": true
+  "allow_external_context": true,
+  "enable_tools": true
 }
 ```
 
+DB tools 데모:
+
+```bash
+docker compose up -d rag4u-postgres
+python scripts/seed_demo_tool_db.py
+curl http://127.0.0.1:8010/tools/db/status
+```
+
+Compose 플러그인이 없는 Docker CLI에서는 `docker run`으로 같은 Postgres 컨테이너를 띄운 뒤 seed 스크립트를 실행할 수 있습니다.
+
+!!! note "SQL 실행 경계"
+    LLM은 SQL을 직접 생성하거나 실행하지 않습니다. 앱이 정의한 read-only tool 함수가 고정 SQL과 바인딩 파라미터로 PostgreSQL을 조회합니다.
+
 ## codex
 
-`codex` provider는 로컬 Codex CLI를 호출해 현재 로그인된 ChatGPT/Codex 계정으로 답변을 생성하는 실험 기능입니다.
+`codex` provider는 로컬 Codex CLI를 호출해 현재 로그인된 ChatGPT/Codex 계정으로 답변을 생성하는 실험 기능입니다. `enable_tools=true`일 때는 Codex가 JSON으로 필요한 tool을 선택하고, RAG4U가 DB tool을 실행한 뒤 결과를 다시 Codex에 전달해 최종 답변을 만듭니다.
 
 ```bash
 /Applications/Codex.app/Contents/Resources/codex login status
@@ -102,7 +118,8 @@ CODEX_TIMEOUT_SECONDS=120
 ```json
 {
   "provider": "codex",
-  "allow_external_context": true
+  "allow_external_context": true,
+  "enable_tools": true
 }
 ```
 
@@ -115,6 +132,7 @@ CODEX_TIMEOUT_SECONDS=120
 | --- | --- | --- | --- |
 | 원본 문서 전체 전송 | 없음 | 없음 | 없음 |
 | 검색된 청크 전송 | 없음 | 있음 | 있음 |
+| DB tool 결과 전송 | 없음 | 선택 시 있음 | 선택 시 있음 |
 | API key 필요 | 없음 | 있음 | 없음 |
 | ChatGPT/Codex 로그인 사용 | 없음 | 없음 | 있음 |
 | 운영 안정성 | 높음 | 높음 | 실험적 |

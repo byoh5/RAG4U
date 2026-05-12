@@ -44,6 +44,8 @@ class Settings:
     vector_collection: str = "rag_chunks"
     vector_backend: str = "chroma"
     use_hash_embeddings_for_tests: bool = False
+    enable_agent_tools: bool = True
+    tool_db_url: str = "postgresql://rag4u:rag4u@localhost:5433/rag4u_tools"
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -71,6 +73,8 @@ class Settings:
             vector_collection=os.getenv("APP_VECTOR_COLLECTION", cls.vector_collection),
             vector_backend=os.getenv("APP_VECTOR_BACKEND", cls.vector_backend),
             use_hash_embeddings_for_tests=_bool_env("APP_USE_HASH_EMBEDDINGS", False),
+            enable_agent_tools=_bool_env("APP_ENABLE_AGENT_TOOLS", cls.enable_agent_tools),
+            tool_db_url=os.getenv("APP_TOOL_DB_URL", cls.tool_db_url),
         )
 
     def ensure_runtime_dirs(self) -> None:

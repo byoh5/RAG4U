@@ -73,8 +73,22 @@ with tab_query:
         ),
         {},
     )
+    supports_tools = bool(selected_provider_meta.get("supports_tools"))
+    enable_tools = st.checkbox(
+        "Use DB tools for alarm, sensor trend, and maintenance history",
+        value=False,
+        disabled=not supports_tools,
+    )
+    if enable_tools:
+        tool_status = api_get("/tools/db/status")
+        if tool_status.get("connected"):
+            st.caption(f"DB tools connected: {tool_status.get('tables', {})}")
+        else:
+            st.warning(f"DB tools are not connected: {tool_status.get('error', 'unknown error')}")
+    elif not supports_tools:
+        st.caption("DB tools are available only with the openai or codex provider.")
     allow_external = st.checkbox(
-        "Allow sending retrieved document chunks to this external provider for this session",
+        "Allow sending retrieved document chunks and DB tool results to this external provider for this session",
         value=st.session_state.get("allow_external_context", False),
     )
     st.session_state["allow_external_context"] = allow_external
@@ -96,6 +110,7 @@ with tab_query:
                     "provider": selected_provider,
                     "top_k": top_k,
                     "allow_external_context": allow_external,
+                    "enable_tools": enable_tools,
                 },
             )
             st.markdown(result["answer_text"])
@@ -103,6 +118,22 @@ with tab_query:
                 f"{result['confidence_label']} | {result['provider']}:{result['model']} | "
                 f"{result['latency_ms']} ms"
             )
+            if result.get("tool_calls"):
+                st.subheader("Tool calls")
+                for tool_call in result["tool_calls"]:
+                    label = (
+                        f"{tool_call['name']} | {tool_call['status']} | "
+                        f"{tool_call['row_count']} rows | {tool_call['latency_ms']} ms"
+                    )
+                    with st.expander(label):
+                        st.json(tool_call.get("arguments") or {})
+                        if tool_call.get("error"):
+                            st.error(tool_call["error"])
+                        preview = tool_call.get("result_preview")
+                        if isinstance(preview, list) and preview:
+                            st.dataframe(preview, use_container_width=True)
+                        elif preview:
+                            st.write(preview)
             st.subheader("Citations")
             for citation in result["citations"]:
                 with st.expander(

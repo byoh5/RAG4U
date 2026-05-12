@@ -44,6 +44,8 @@ nav:
   - Home: index.md
   - 빠른 시작: getting-started.md
   - 활용 가이드: usage-guide.md
+  - Agentic DB Tools: agentic-db-tools.md
+  - 실제 적용: production-integration.md
   - 회사 내규 Use Case: company-policy-use-case.md
   - API: api.md
   - Providers: providers.md

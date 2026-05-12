@@ -65,3 +65,26 @@ def test_query_service_rejects_external_provider_without_consent(tmp_path):
 
     with pytest.raises(ExternalContextNotAllowed):
         query_service.ask("E37 blocked airflow", domain_profile="manual", allow_external_context=False)
+
+
+def test_query_service_rejects_tools_for_non_openai_provider(tmp_path):
+    sample = tmp_path / "manual.md"
+    sample.write_text("# Pump P-101\n\nPump P-101 has pressure alarms.", encoding="utf-8")
+    db, profiles, indexer, retriever = build_services(tmp_path)
+    indexer.register_path(str(tmp_path), domain_profile="manual")
+    from app.generation.providers import MockGroundedLLMProvider
+
+    query_service = QueryService(
+        db=db,
+        retriever=retriever,
+        profiles=profiles,
+        llm_provider=MockGroundedLLMProvider(),
+    )
+
+    with pytest.raises(ValueError, match="Agent DB tools"):
+        query_service.ask(
+            "P-101 최근 알람 알려줘",
+            domain_profile="manual",
+            allow_external_context=False,
+            enable_tools=True,
+        )

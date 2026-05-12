@@ -68,6 +68,7 @@ def query(request: QueryRequest):
             domain_profile=request.domain_profile,
             top_k=request.top_k,
             allow_external_context=request.allow_external_context,
+            enable_tools=request.enable_tools,
         )
     except ExternalContextNotAllowed as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -96,18 +97,21 @@ def list_providers():
                 "requires_external_context": True,
                 "configured": bool(settings.openai_api_key and settings.openai_model),
                 "model": settings.openai_model,
+                "supports_tools": True,
             },
             {
                 "name": "mock",
                 "requires_external_context": False,
                 "configured": True,
                 "model": "mock-grounded",
+                "supports_tools": False,
             },
             {
                 "name": "codex",
                 "requires_external_context": True,
                 "configured": True,
                 "model": settings.codex_model or "codex-chatgpt-oauth",
+                "supports_tools": True,
             },
         ],
         "embedding_provider": {
@@ -115,6 +119,16 @@ def list_providers():
             "model": settings.embedding_model,
         },
     }
+
+
+@app.get("/tools")
+def list_tools():
+    return {"tools": services().tool_registry.list_tools()}
+
+
+@app.get("/tools/db/status")
+def tool_db_status():
+    return services().tool_registry.db_status()
 
 
 @app.get("/profiles")

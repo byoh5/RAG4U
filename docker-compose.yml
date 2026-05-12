@@ -1,0 +1,20 @@
+services:
+  rag4u-postgres:
+    image: postgres:16-alpine
+    container_name: rag4u-postgres
+    environment:
+      POSTGRES_USER: rag4u
+      POSTGRES_PASSWORD: rag4u
+      POSTGRES_DB: rag4u_tools
+    ports:
+      - "5433:5432"
+    volumes:
+      - rag4u-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag4u -d rag4u_tools"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  rag4u-postgres-data:
